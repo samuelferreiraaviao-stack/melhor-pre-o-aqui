@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- SEO -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Melhor Preço Aqui - Compare preços de produtos e encontre as melhores ofertas do mercado.">
+  <meta name="keywords" content="comparador de preços, melhor preço, ofertas, promoções">
+  <meta name="author" content="Melhor Preço Aqui">
+  <title>Melhor Preço Aqui | Compare e Economize</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --secondary: #22c55e;
+      --bg: #f8fafc;
+      --text: #0f172a;
+      --card: #ffffff;
+      --shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      padding: 1.2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0.3rem 0 0;
+      opacity: 0.9;
+    }
+
+    main {
+      padding: 1rem;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .filters {
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .filters input, .filters select, .filters button {
+      padding: 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5f5;
+      font-size: 1rem;
+    }
+
+    .filters button {
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .alert {
+      margin: 1rem 0;
+      padding: 0.8rem;
+      border-radius: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
+      display: none;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--secondary);
+      color: #fff;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+
+    .badge.free {
+      background: var(--primary);
+      top: 40px;
+    }
+
+    .price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--secondary);
+    }
+
+    .old {
+      text-decoration: line-through;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .card a {
+      display: inline-block;
+      margin-top: 0.6rem;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.5rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .chart-container {
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-top: 2rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+
+    @media (min-width: 768px) {
+      .filters {
+        grid-template-columns: repeat(4, 1fr);
+        align-items: end;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .cards {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>💰 Melhor Preço Aqui</h1>
+  <p>Compare, filtre e economize de verdade</p>
+</header>
+
+<main>
+
+  <section class="filters">
+    <select id="category">
+      <option value="smartphones">Smartphones</option>
+      <option value="notebooks">Notebooks</option>
+      <option value="supermercado">Supermercado</option>
+    </select>
+
+    <input type="number" id="maxPrice" placeholder="Preço máximo (R$)" />
+
+    <button onclick="filterProducts()">Filtrar Melhores Preços</button>
+
+    <button onclick="share()">Compartilhar</button>
+  </section>
+
+  <div class="alert" id="alert"></div>
+
+  <section class="cards" id="results"></section>
+
+  <div class="chart-container">
+    <canvas id="chart"></canvas>
+  </div>
+
+</main>
+
+<footer>
+  ⚠️ Preços simulados para demo. Integre APIs reais como Buscapé ou Google Shopping para produção.
+</footer>
+
+<script>
+const data = {
+  smartphones: [
+    {name:"iPhone 15", store:"Amazon", price:4999, discount:4699, shipping:0},
+    {name:"Galaxy S24", store:"Magalu", price:3200, discount:2999, shipping:0},
+    {name:"Xiaomi 13", store:"Mercado Livre", price:2800, discount:2599, shipping:49},
+    {name:"Moto G84", store:"Amazon", price:1599, discount:1399, shipping:0},
+    {name:"iPhone 14", store:"Magalu", price:4200, discount:3899, shipping:0},
+    {name:"Galaxy A55", store:"Mercado Livre", price:1999, discount:1799, shipping:39}
+  ],
+  notebooks: [
+    {name:"MacBook Air M2", store:"Amazon", price:8999, discount:8499, shipping:0},
+    {name:"Dell Inspiron", store:"Magalu", price:4200, discount:3999, shipping:0},
+    {name:"Acer Aspire 5", store:"Amazon", price:3500, discount:3299, shipping:0}
+  ],
+  supermercado: [
+    {name:"Cesta Básica", store:"Carrefour", price:350, discount:299, shipping:0},
+    {name:"Arroz 5kg", store:"Extra", price:39, discount:32, shipping:15},
+    {name:"Café 1kg", store:"Pão de Açúcar", price:48, discount:42, shipping:0}
+  ]
+};
+
+let chart;
+
+function filterProducts() {
+  const category = document.getElementById("category").value;
+  const max = Number(document.getElementById("maxPrice").value || Infinity);
+  const products = data[category];
+
+  const filtered = products
+    .filter(p => p.discount <= max)
+    .sort((a,b) => a.discount - b.discount);
+
+  const container = document.getElementById("results");
+  container.innerHTML = "";
+
+  if (filtered.length === 0) {
+    showAlert("❌ Nenhum produto no seu orçamento!");
+  } else {
+    showAlert(`💡 Encontramos ${filtered.length} ofertas dentro do seu orçamento!`);
+  }
+
+  filtered.forEach((p, i) => {
+    const div = document.createElement("div");
+    div.className = "card";
+
+    if (i < 3) div.innerHTML += `<span class="badge">Melhor Preço</span>`;
+    if (p.shipping === 0) div.innerHTML += `<span class="badge free">Frete Grátis</span>`;
+
+    div.innerHTML += `
+      <h3>${p.name}</h3>
+      <p>${p.store}</p>
+      <p class="old">R$ ${p.price}</p>
+      <p class="price">R$ ${p.discount}</p>
+      <p>Frete: ${p.shipping === 0 ? "Grátis" : "R$ " + p.shipping}</p>
+      <a href="#">Comprar</a>
+    `;
+    container.appendChild(div);
+  });
+
+  renderChart(filtered.length, products.length);
+}
+
+function showAlert(msg) {
+  const alert = document.getElementById("alert");
+  alert.style.display = "block";
+  alert.textContent = msg;
+}
+
+function renderChart(inBudget, total) {
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById("chart"), {
+    type: 'pie',
+    data: {
+      labels: ['No orçamento', 'Fora do orçamento'],
+      datasets: [{
+        data: [inBudget, total - inBudget]
+      }]
+    }
+  });
+}
+
+function share() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url);
+  showAlert("🔗 Link copiado para compartilhar!");
+}
+
+filterProducts();
+</script>
+
+</body>
+</html>
